@@ -697,6 +697,11 @@ button {
   font-size: 16.5px;
   font-weight: 700;
   color: var(--accent);
+  min-height: 1.6em;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hero-lead-desc {
@@ -704,7 +709,12 @@ button {
   font-size: 14.5px;
   color: var(--text-secondary);
   max-width: 480px;
+  min-height: 3.3em;
   line-height: 1.65;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .hero-cta-row {

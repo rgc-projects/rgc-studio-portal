@@ -462,7 +462,7 @@ function renderHomeView(): string {
       : `<div class="empty-state">${isEn ? 'No matching games found.' : '没有找到匹配的游戏作品，试试切换分类或清空搜索词。'}</div>`;
 
   return `
-    ${renderEditorialHero()}
+    <div id="hero-slot">${renderEditorialHero()}</div>
     ${renderStudioMetricsBar()}
     ${renderRecentStrip()}
 
@@ -691,6 +691,82 @@ function setupScrollReveal(): void {
   });
 }
 
+function bindPreviewContainer(box: HTMLElement): void {
+  const video = box.querySelector<HTMLVideoElement>('video.card-preview-video');
+  if (!video) return;
+  video.addEventListener('playing', () => {
+    box.classList.remove('is-video-loading');
+    box.classList.add('is-video-playing');
+  });
+  box.addEventListener('pointerenter', () => {
+    if (box.classList.contains('hero-showcase-frame')) heroHovering = true;
+    const src = video.dataset.videoSrc;
+    if (src && !video.getAttribute('src')) {
+      video.setAttribute('src', src);
+    }
+    box.classList.add('is-video-loading');
+    void video
+      .play()
+      .then(() => {
+        box.classList.remove('is-video-loading');
+        box.classList.add('is-video-playing');
+      })
+      .catch(() => {
+        box.classList.remove('is-video-loading', 'is-video-playing');
+      });
+  });
+  box.addEventListener('pointerleave', () => {
+    if (box.classList.contains('hero-showcase-frame')) heroHovering = false;
+    box.classList.remove('is-video-loading', 'is-video-playing');
+    video.pause();
+    try {
+      video.currentTime = 0;
+    } catch {
+      // ignore seek error before metadata loads
+    }
+  });
+}
+
+function bindHeroEvents(slot: HTMLElement): void {
+  slot.querySelectorAll<HTMLElement>('[data-hero-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.dataset.heroIdx ?? '0');
+      if (!Number.isNaN(idx) && idx !== heroIndex) {
+        heroIndex = idx;
+        updateHeroOnly();
+        scheduleHeroRotation();
+      }
+    });
+  });
+
+  slot.querySelectorAll<HTMLElement>('[data-action]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      const action = el.dataset.action;
+      const gameId = el.dataset.gameId;
+      if (!gameId) return;
+      if (action === 'play') {
+        e.stopPropagation();
+        navigate({ view: 'play', gameId });
+      } else if (action === 'detail') {
+        e.stopPropagation();
+        selectedModalGameId = gameId;
+        themePopoverOpen = false;
+        render();
+      }
+    });
+  });
+
+  slot.querySelectorAll<HTMLElement>('[data-preview-container="true"]').forEach(bindPreviewContainer);
+}
+
+function updateHeroOnly(): void {
+  const slot = document.getElementById('hero-slot');
+  if (!slot) return;
+  heroHovering = false;
+  slot.innerHTML = renderEditorialHero();
+  bindHeroEvents(slot);
+}
+
 function scheduleHeroRotation(): void {
   if (heroTimer !== null) {
     window.clearInterval(heroTimer);
@@ -707,7 +783,7 @@ function scheduleHeroRotation(): void {
       !heroHovering
     ) {
       heroIndex = (heroIndex + 1) % HERO_FEATURED_IDS.length;
-      render();
+      updateHeroOnly();
     }
   }, 8000);
 }
@@ -738,13 +814,14 @@ function bindEvents(): void {
     });
   });
 
-  // Hero switcher
+  // Hero switcher (partial DOM update only — zero layout shift or flicker below!)
   document.querySelectorAll<HTMLElement>('[data-hero-idx]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const idx = Number(btn.dataset.heroIdx ?? '0');
-      if (!Number.isNaN(idx)) {
+      if (!Number.isNaN(idx) && idx !== heroIndex) {
         heroIndex = idx;
-        render();
+        updateHeroOnly();
+        scheduleHeroRotation();
       }
     });
   });
@@ -812,41 +889,7 @@ function bindEvents(): void {
   });
 
   // Hover gameplay preview video lazy play/pause with buffering indicator
-  document.querySelectorAll<HTMLElement>('[data-preview-container="true"]').forEach((box) => {
-    const video = box.querySelector<HTMLVideoElement>('video.card-preview-video');
-    if (!video) return;
-    video.addEventListener('playing', () => {
-      box.classList.remove('is-video-loading');
-      box.classList.add('is-video-playing');
-    });
-    box.addEventListener('pointerenter', () => {
-      if (box.classList.contains('hero-showcase-frame')) heroHovering = true;
-      const src = video.dataset.videoSrc;
-      if (src && !video.getAttribute('src')) {
-        video.setAttribute('src', src);
-      }
-      box.classList.add('is-video-loading');
-      void video
-        .play()
-        .then(() => {
-          box.classList.remove('is-video-loading');
-          box.classList.add('is-video-playing');
-        })
-        .catch(() => {
-          box.classList.remove('is-video-loading', 'is-video-playing');
-        });
-    });
-    box.addEventListener('pointerleave', () => {
-      if (box.classList.contains('hero-showcase-frame')) heroHovering = false;
-      box.classList.remove('is-video-loading', 'is-video-playing');
-      video.pause();
-      try {
-        video.currentTime = 0;
-      } catch {
-        // ignore seek error before metadata loads
-      }
-    });
-  });
+  document.querySelectorAll<HTMLElement>('[data-preview-container="true"]').forEach(bindPreviewContainer);
 
   // Cloud Save Sync panel buttons
   const syncInput = document.getElementById('cloud-player-id') as HTMLInputElement | null;
