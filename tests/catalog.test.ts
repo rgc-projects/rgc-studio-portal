@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { STUDIO_GAMES } from '../src/data/games';
 
 describe('Studio game catalog integrity', () => {
-  it('contains all 8 unique games with valid existing cover assets and HTTPS URLs', () => {
+  it('contains all 8 unique games with valid existing cover assets and single-Worker R2 routes', () => {
     expect(STUDIO_GAMES.length).toBeGreaterThanOrEqual(8);
     const ids = new Set<string>();
     const publicDir = path.resolve(process.cwd(), 'public');
@@ -12,7 +12,7 @@ describe('Studio game catalog integrity', () => {
     for (const game of STUDIO_GAMES) {
       expect(ids.has(game.id)).toBe(false);
       ids.add(game.id);
-      expect(game.playUrl.startsWith('https://')).toBe(true);
+      expect(game.playUrl).toBe(`/games/${game.id}/`);
       const coverAbs = path.join(publicDir, game.cover.replace(/^\/+/, ''));
       expect(fs.existsSync(coverAbs)).toBe(true);
     }

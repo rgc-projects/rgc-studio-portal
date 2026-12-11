@@ -25,7 +25,7 @@ export interface StudioGameEntry {
 export const STUDIO_META = {
   name: 'RGC 游戏工作室',
   englishName: 'RGC Interactive Studio',
-  domain: 'gcrdev.top',
+  domain: 'games.gcrdev.top',
   tagline: '专注高爽感、强交互、打开即玩的原创跨端精品独立游戏',
   email: 'support@gcrdev.top',
   githubOrgUrl: 'https://github.com/rgc-projects',
@@ -60,7 +60,7 @@ export const STUDIO_GAMES: StudioGameEntry[] = [
     platforms: ['TapTap 小游戏', 'Web 网页', '手机 / iPad'],
     controls: '键鼠 WASD / 方向键移动，空格放奥义；触屏支持自适应虚拟摇杆',
     highlights: ['6 英雄 × 多套可解锁皮肤', '武器 T1→T4 升阶与无尽超限锻造', 'TapTap 跨设备云存档自动同步'],
-    playUrl: 'https://cat-blade-brawl.gcrdev.top/',
+    playUrl: '/games/cat-blade-brawl/',
     taptapUrl: 'https://www.taptap.cn',
     githubUrl: 'https://github.com/rgc-projects/cat-blade-brawl',
   },
@@ -80,7 +80,7 @@ export const STUDIO_GAMES: StudioGameEntry[] = [
     platforms: ['Web 网页', 'Android 原生', 'TapTap H5'],
     controls: 'W/A/S/D 或方向键驾驶，Space 漂移，Shift 氮气喷射，C 切换视角',
     highlights: ['5 款高精度 3D 超跑与独立手感调校', '10 条特色都市/山道/隧道赛道', '动态合成波音轨与极速光流特效'],
-    playUrl: 'https://neon-apex.gcrdev.top/',
+    playUrl: '/games/neon-apex/',
     githubUrl: 'https://github.com/rgc-projects/neon-apex',
   },
   {
@@ -99,7 +99,7 @@ export const STUDIO_GAMES: StudioGameEntry[] = [
     platforms: ['Web 网页', 'TapTap H5', '手机多指触控'],
     controls: '鼠标或单/双指直接按压、拖拽拉丝、捏合与旋转视角',
     highlights: ['真实大形变慢回弹与定型粘土双模式', '脆皮爆壳 + 波波珠 + 渐变史莱姆池', '支持离线存档码跨设备备份'],
-    playUrl: 'https://taba-squishy-lab.gcrdev.top/',
+    playUrl: '/games/taba-squishy-lab/',
     githubUrl: 'https://github.com/rgc-projects/taba-squishy-lab',
   },
   {
@@ -118,7 +118,7 @@ export const STUDIO_GAMES: StudioGameEntry[] = [
     platforms: ['TapTap H5', 'Web 网页'],
     controls: '点击或拖拽汉字落位与合成，支持 1× / 2× 倍速战斗',
     highlights: ['独创汉字偏旁合成与进化图谱', '站位邻接羁绊与五行联动策略', '极简水墨美学，超轻秒开包体'],
-    playUrl: 'https://mozhen-word-td.gcrdev.top/',
+    playUrl: '/games/mozhen-word-td/',
     githubUrl: 'https://github.com/rgc-projects/mozhen-word-td',
   },
   {
@@ -137,7 +137,7 @@ export const STUDIO_GAMES: StudioGameEntry[] = [
     platforms: ['Web 网页', 'TapTap H5'],
     controls: '方向键 / WASD 移动跳跃，J/Z 攻击，K/X 技能与交互',
     highlights: ['原汁原味像素风角色与多层次场景', '流畅横版动作打击与芯片音乐', '轻量秒开，手机与电脑皆可畅玩'],
-    playUrl: 'https://starlight-story.gcrdev.top/',
+    playUrl: '/games/starlight-story/',
     githubUrl: 'https://github.com/rgc-projects/starlight-story',
   },
   {
@@ -156,7 +156,7 @@ export const STUDIO_GAMES: StudioGameEntry[] = [
     platforms: ['Web 网页', 'TapTap H5'],
     controls: '方向键 / WASD 移动，Space / Z 跳跃，R 快速重开',
     highlights: ['明快像素平台跳跃与光影氛围', '紧凑关卡设计与即时重试零等待', '复古原创 Chiptune 配乐'],
-    playUrl: 'https://chrono-hop.gcrdev.top/',
+    playUrl: '/games/chrono-hop/',
     githubUrl: 'https://github.com/rgc-projects/chrono-hop',
   },
   {
@@ -175,7 +175,7 @@ export const STUDIO_GAMES: StudioGameEntry[] = [
     platforms: ['Web 网页', 'TapTap H5'],
     controls: 'WASD / 方向键走位，自动瞄准射击，支持 Q萌 / 立绘画风切换',
     highlights: ['满屏弹幕进化武器与成就体系', '内置每日挑战与双画风一键切换', '极速加载，随时随地来一局'],
-    playUrl: 'https://starblade-survivors.gcrdev.top/',
+    playUrl: '/games/starblade-survivors/',
     githubUrl: 'https://github.com/rgc-projects',
   },
   {
@@ -194,7 +194,7 @@ export const STUDIO_GAMES: StudioGameEntry[] = [
     platforms: ['桌面 Web 网页'],
     controls: 'WASD / 方向键驾驶，Space 手刹，支持多视角与实时换车换漆',
     highlights: ['阳光海岸开放地形与实时海洋大气渲染', '多款高精度超跑模型与车漆定制', '动态物理引擎声浪反馈'],
-    playUrl: 'https://azure-horizon.gcrdev.top/',
+    playUrl: '/games/azure-horizon/',
     githubUrl: 'https://github.com/rgc-projects',
   },
 ];

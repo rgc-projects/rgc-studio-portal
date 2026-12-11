@@ -136,8 +136,8 @@ function hasPathTraversal(relPath: string, rawUrl?: string): boolean {
   );
 }
 
-function renderNotFoundPage(gameId: string, portalDomain: string): Response {
-  const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>游戏尚未上架 — RGC 工作室</title><style>body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#070b14;color:#f1f5f9;font-family:system-ui,sans-serif;text-align:center;padding:24px}a{display:inline-block;margin-top:16px;padding:10px 20px;border-radius:10px;background:#0ea5e9;color:#fff;text-decoration:none;font-weight:700}</style></head><body><main><h1>404 · 未找到游戏资源</h1><p>作品 <code>${gameId}</code> 尚未同步至云端托管或路径不存在。</p><a href="https://${portalDomain}/">返回 RGC 工作室官网</a></main></body></html>`;
+function renderNotFoundPage(gameId: string): Response {
+  const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>游戏尚未上架 — RGC 工作室</title><style>body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#070b14;color:#f1f5f9;font-family:system-ui,sans-serif;text-align:center;padding:24px}a{display:inline-block;margin-top:16px;padding:10px 20px;border-radius:10px;background:#0ea5e9;color:#fff;text-decoration:none;font-weight:700}</style></head><body><main><h1>404 · 未找到游戏资源</h1><p>作品 <code>${gameId}</code> 尚未同步至云端 R2 托管或路径不存在。</p><a href="/">返回 RGC 工作室官网</a></main></body></html>`;
   return new Response(html, {
     status: 404,
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
@@ -149,7 +149,6 @@ async function serveFromR2(
   bucket: R2BucketLike,
   gameId: string,
   relPath: string,
-  portalDomain: string,
 ): Promise<Response> {
   if (hasPathTraversal(relPath, request.url)) {
     return new Response('Invalid path', { status: 400 });
@@ -161,7 +160,7 @@ async function serveFromR2(
   const object = await bucket.get(key);
   if (!object) {
     return relPath === 'index.html'
-      ? renderNotFoundPage(gameId, portalDomain)
+      ? renderNotFoundPage(gameId)
       : new Response('Not Found', { status: 404 });
   }
 
@@ -220,7 +219,7 @@ export async function handlePortalRequest(
       return new Response('GAMES_BUCKET R2 binding not configured', { status: 503 });
     }
 
-    return serveFromR2(request, env.GAMES_BUCKET, gameRoute.gameId, gameRoute.relPath, portalDomain);
+    return serveFromR2(request, env.GAMES_BUCKET, gameRoute.gameId, gameRoute.relPath);
   }
 
   // Otherwise serve the Studio Official Website from Static Assets
