@@ -9,7 +9,7 @@ import {
 import { escapeHtml, renderGameCard } from './components/GameCard';
 import { renderGameModal } from './components/GameModal';
 import { renderPlayView, type CinemaViewportMode } from './components/PlayView';
-import { renderInlineThemeStrip, renderThemeHeaderControl } from './components/ThemeSwitcher';
+import { renderThemeHeaderControl } from './components/ThemeSwitcher';
 import {
   GENRE_FILTERS,
   STUDIO_DEVLOGS,
@@ -120,15 +120,26 @@ function recordRecentGame(gameId: string): void {
 
 function selectTheme(next: ThemeId): void {
   if (!isValidThemeId(next)) return;
-  activeTheme = next;
-  themePopoverOpen = false;
-  applyTheme(next, true);
-  ambient.setTheme(next);
+  const runSwitch = () => {
+    activeTheme = next;
+    themePopoverOpen = false;
+    applyTheme(next, true);
+    ambient.setTheme(next);
+    render();
+  };
+  const docWithVT = document as Document & {
+    startViewTransition?: (cb: () => void) => unknown;
+  };
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  if (!reducedMotion && typeof docWithVT.startViewTransition === 'function') {
+    docWithVT.startViewTransition(runSwitch);
+  } else {
+    runSwitch();
+  }
   const def = getThemeDefinition(next);
   showToast(
     locale === 'en' ? `Switched to ${def.nameEn}` : `已切换至「${def.name}」视觉风格`,
   );
-  render();
 }
 
 function showToast(msg: string): void {
@@ -266,13 +277,11 @@ function renderEditorialHero(): string {
             ${isEn ? 'Artwork & Details' : '作品详情与画廊'}
           </button>
         </div>
-
-        ${renderInlineThemeStrip(activeTheme, locale)}
       </div>
 
       <div class="hero-editorial-right">
         <div
-          class="hero-showcase-frame ${current.previewVideo ? 'has-preview-video' : ''}"
+          class="hero-showcase-frame hero-crossfade ${current.previewVideo ? 'has-preview-video' : ''}"
           data-action="play"
           data-game-id="${escapeHtml(current.id)}"
           data-spotlight="true"
@@ -298,10 +307,9 @@ function renderEditorialHero(): string {
           }
           <div class="hero-showcase-overlay">
             <span class="hero-showcase-badge">
-              <span class="live-dot"></span>
-              ${current.previewVideo ? (isEn ? 'Hover for Gameplay' : '悬停看实机 · 点开即玩') : isEn ? 'Instant Web Play' : '免下载 · 点开即玩'}
+              <span class="video-chip-dot" aria-hidden="true"></span>
+              ${current.previewVideo ? (isEn ? 'Hover for Live Gameplay' : '悬停播放实机片段') : isEn ? 'Click to Launch' : '点击即刻试玩'}
             </span>
-            <span class="hero-showcase-play-pill">▶ ${isEn ? 'Launch' : '启动试玩'}</span>
           </div>
         </div>
 
@@ -395,6 +403,45 @@ function renderDevlogSection(): string {
   `;
 }
 
+function renderManifestoBand(): string {
+  const isEn = locale === 'en';
+  return `
+    <section class="manifesto-band reveal-up" aria-label="${isEn ? 'DreamStar Studio Community' : '逐梦星空工作室理念与社区'}">
+      <div class="manifesto-left">
+        <span class="section-eyebrow">${isEn ? 'OUR CRAFT' : '逐梦星空 · 创作宣言'}</span>
+        <h2>${isEn ? 'Zero-Wait Craft Across Every Screen' : '逐梦星海，匠心打磨每一帧手感'}</h2>
+        <p>
+          ${
+            isEn
+              ? 'We build high-craft, instant-play original games with unified cloud saves across Web, TapTap MiniGame, and Mobile — no heavy downloads, pure gameplay in seconds.'
+              : '我们专注打造高爽感、强交互、打开即玩的原创跨端独立游戏。依托自研统一多端底座与全球边缘云加速，让桌面、手机与 TapTap 玩家都能零等待进入纯粹好玩的游戏世界。'
+          }
+        </p>
+        <div class="manifesto-pillars">
+          <span>✦ ${isEn ? '60–120 FPS Tactile Feel' : '60–120 帧丝滑操作手感'}</span>
+          <span>✦ ${isEn ? 'Single-Worker Global R2 Edge' : '全球边缘云免下载秒开'}</span>
+          <span>✦ ${isEn ? 'Cross-Device Cloud Saves' : '跨设备云存档双保险'}</span>
+        </div>
+      </div>
+
+      <div class="manifesto-actions">
+        <a class="community-card" href="${STUDIO_META.taptapStudioUrl}" target="_blank" rel="noopener noreferrer">
+          <strong>🎮 TapTap ${isEn ? 'Official Hub' : '官方工作室主页'}</strong>
+          <span>${isEn ? 'Follow releases, playtests & TapTap MiniGames →' : '关注首发动态、测试招募与小游戏云存档 →'}</span>
+        </a>
+        <a class="community-card" href="${STUDIO_META.githubOrgUrl}" target="_blank" rel="noopener noreferrer">
+          <strong>💻 GitHub · rgc-projects</strong>
+          <span>${isEn ? 'Explore our multi-platform SDK & release logs →' : '查看跨端框架源码、版本更新日志与技术栈 →'}</span>
+        </a>
+        <button type="button" class="community-card" data-nav="press">
+          <strong>📦 ${isEn ? 'Press Kit & Publishing' : '媒体资料包与商务合作'}</strong>
+          <span>${isEn ? 'Download vector logos, HD covers & contact team →' : '获取透明 Logo、全线高清封面或洽谈联运合作 →'}</span>
+        </button>
+      </div>
+    </section>
+  `;
+}
+
 function renderHomeView(): string {
   const isEn = locale === 'en';
   const filtered = getFilteredGames();
@@ -446,6 +493,7 @@ function renderHomeView(): string {
     </section>
 
     ${renderDevlogSection()}
+    ${renderManifestoBand()}
   `;
 }
 
@@ -545,19 +593,57 @@ function render(): void {
 
       <footer class="site-footer">
         <div class="footer-inner">
-          <div class="footer-row">
-            <div class="footer-brand">
-              <img src="/brand/dreamstar-logo.svg" alt="" />
-              <span>© ${new Date().getFullYear()} ${STUDIO_META.name} (${STUDIO_META.englishName}) · ${STUDIO_META.domain}</span>
+          <div class="footer-grid-4">
+            <div class="footer-col-brand">
+              <div class="footer-brand-top">
+                <img src="/brand/dreamstar-logo.svg" alt="${STUDIO_META.name}" />
+                <div>
+                  <strong>${STUDIO_META.name}</strong>
+                  <span>${STUDIO_META.englishName}</span>
+                </div>
+              </div>
+              <p class="footer-pitch">${escapeHtml(isEn ? STUDIO_META.taglineEn : STUDIO_META.tagline)}</p>
+              <div class="footer-domain-chip">https://${STUDIO_META.domain}</div>
             </div>
-            <div class="footer-links">
-              <button type="button" data-nav="press">${isEn ? 'Press Kit' : '媒体资料包'}</button>
-              <button type="button" data-nav="about">${isEn ? 'About' : '关于工作室'}</button>
-              <button type="button" data-nav="privacy">${isEn ? 'Privacy' : '隐私与合规'}</button>
-              <button type="button" data-nav="support">${isEn ? 'Support' : '玩家支持'}</button>
+
+            <div class="footer-col">
+              <h4>${isEn ? 'Featured Games' : '精选直玩作品'}</h4>
+              <button type="button" data-action="play" data-game-id="cat-blade-brawl">${isEn ? 'Cat Blade Brawl' : '猫刃突围'}</button>
+              <button type="button" data-action="play" data-game-id="neon-apex">NEON APEX</button>
+              <button type="button" data-action="play" data-game-id="azure-horizon">${isEn ? 'Azure Horizon' : '蔚蓝地平线'}</button>
+              <button type="button" data-action="play" data-game-id="taba-squishy-lab">${isEn ? 'Taba Squishy Lab' : '软软捏捏屋'}</button>
+            </div>
+
+            <div class="footer-col">
+              <h4>${isEn ? 'Studio & Legal' : '工作室与合规'}</h4>
+              <button type="button" data-nav="press">${isEn ? 'Press & Media Kit' : '媒体与创作者资料包'}</button>
+              <button type="button" data-nav="about">${isEn ? 'About DreamStar' : '关于逐梦星空'}</button>
+              <button type="button" data-nav="privacy">${isEn ? 'Privacy & Minor Policy' : '隐私政策与未成年人保护'}</button>
+              <button type="button" data-nav="support">${isEn ? 'Support & Contact' : '玩家支持与商务联系'}</button>
+            </div>
+
+            <div class="footer-col">
+              <h4>${isEn ? 'Visual Themes' : '切换视觉风格'}</h4>
+              <div class="footer-theme-grid">
+                ${STUDIO_THEMES.map(
+                  (t) => `
+                  <button
+                    type="button"
+                    class="footer-theme-chip ${t.id === activeTheme ? 'is-active' : ''}"
+                    data-select-theme="${t.id}"
+                  >
+                    <i style="background:${t.swatches[1]}"></i>
+                    ${escapeHtml(isEn ? t.nameEn : t.name)}
+                  </button>`,
+                ).join('')}
+              </div>
             </div>
           </div>
-          <div class="health-notice">${STUDIO_META.healthNotice}</div>
+
+          <div class="footer-bottom">
+            <span>© ${new Date().getFullYear()} ${STUDIO_META.name} (${STUDIO_META.englishName})</span>
+            <span class="health-notice">${STUDIO_META.healthNotice}</span>
+          </div>
         </div>
       </footer>
 
@@ -568,8 +654,41 @@ function render(): void {
   `;
 
   bindEvents();
+  setupScrollReveal();
   scheduleHeroRotation();
   renderToastOnly();
+}
+
+let revealObserver: IntersectionObserver | null = null;
+function setupScrollReveal(): void {
+  const targets = document.querySelectorAll<HTMLElement>('.reveal-up');
+  if (targets.length === 0) return;
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  if (reducedMotion || typeof IntersectionObserver === 'undefined') {
+    targets.forEach((el) => el.classList.add('is-visible'));
+    return;
+  }
+  revealObserver?.disconnect();
+  revealObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver?.unobserve(entry.target);
+        }
+      }
+    },
+    { rootMargin: '0px 0px -32px 0px', threshold: 0.05 },
+  );
+  targets.forEach((el, idx) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.96) {
+      el.classList.add('is-visible');
+    } else {
+      el.style.transitionDelay = `${Math.min(idx % 3, 2) * 50}ms`;
+      revealObserver?.observe(el);
+    }
+  });
 }
 
 function scheduleHeroRotation(): void {
@@ -692,24 +811,34 @@ function bindEvents(): void {
     });
   });
 
-  // Hover gameplay preview video lazy play/pause
+  // Hover gameplay preview video lazy play/pause with buffering indicator
   document.querySelectorAll<HTMLElement>('[data-preview-container="true"]').forEach((box) => {
     const video = box.querySelector<HTMLVideoElement>('video.card-preview-video');
     if (!video) return;
+    video.addEventListener('playing', () => {
+      box.classList.remove('is-video-loading');
+      box.classList.add('is-video-playing');
+    });
     box.addEventListener('pointerenter', () => {
       if (box.classList.contains('hero-showcase-frame')) heroHovering = true;
       const src = video.dataset.videoSrc;
       if (src && !video.getAttribute('src')) {
         video.setAttribute('src', src);
       }
-      box.classList.add('is-video-playing');
-      void video.play().catch(() => {
-        box.classList.remove('is-video-playing');
-      });
+      box.classList.add('is-video-loading');
+      void video
+        .play()
+        .then(() => {
+          box.classList.remove('is-video-loading');
+          box.classList.add('is-video-playing');
+        })
+        .catch(() => {
+          box.classList.remove('is-video-loading', 'is-video-playing');
+        });
     });
     box.addEventListener('pointerleave', () => {
       if (box.classList.contains('hero-showcase-frame')) heroHovering = false;
-      box.classList.remove('is-video-playing');
+      box.classList.remove('is-video-loading', 'is-video-playing');
       video.pause();
       try {
         video.currentTime = 0;

@@ -20,19 +20,6 @@ export function renderGameCard(
   const title = isEn ? game.titleEn : game.title;
   const genreLabel = isEn ? game.genreLabelEn : game.genreLabel;
   const tagline = isEn ? game.taglineEn : game.tagline;
-  const statusLabel = isEn ? game.statusLabelEn : game.statusLabel;
-
-  const badgeClass =
-    game.status === 'featured'
-      ? 'badge-featured'
-      : game.status === 'live'
-        ? 'badge-live'
-        : 'badge-beta';
-
-  const platformHtml = game.platforms
-    .slice(0, isWide ? 3 : 2)
-    .map((p) => `<span class="platform-chip">${escapeHtml(p)}</span>`)
-    .join('');
 
   const playBtnLabel = game.r2Live
     ? isEn
@@ -47,7 +34,7 @@ export function renderGameCard(
 
   return `
     <article
-      class="game-card ${isWide ? 'game-card-wide' : ''} ${game.previewVideo ? 'has-preview-video' : ''}"
+      class="game-card ${isWide ? 'game-card-wide' : ''} ${game.previewVideo ? 'has-preview-video' : ''} reveal-up"
       data-game-id="${escapeHtml(game.id)}"
       data-spotlight="true"
       style="--card-accent:${escapeHtml(game.accentColor)}"
@@ -56,7 +43,7 @@ export function renderGameCard(
         class="card-cover-wrap"
         data-action="${game.r2Live ? 'play' : 'detail'}"
         data-game-id="${escapeHtml(game.id)}"
-        ${game.previewVideo ? `data-preview-container="true"` : ''}
+        ${game.previewVideo ? 'data-preview-container="true"' : ''}
       >
         <img src="${escapeHtml(game.cover)}" alt="${escapeHtml(title)}" loading="lazy" />
         ${
@@ -73,61 +60,59 @@ export function renderGameCard(
             : ''
         }
         <div class="card-cover-scrim"></div>
-        <div class="card-badges">
-          <span class="badge ${badgeClass}">
-            ${game.r2Live ? '<span class="live-dot"></span>' : ''}${escapeHtml(statusLabel)}
-          </span>
-          <span class="badge badge-age">${escapeHtml(game.version)} · ${escapeHtml(game.ageRating)}</span>
+        <div class="card-top-right">
+          <span class="badge badge-subtle">${escapeHtml(game.version)}</span>
         </div>
-        <div class="card-bottom-pills">
-          ${
-            game.previewVideo
-              ? `<span class="card-video-chip">▶ ${isEn ? 'Hover Preview' : '悬停看实机'}</span>`
-              : ''
-          }
-          ${
-            game.screenshots.length > 1
-              ? `<span class="card-shot-count">${game.screenshots.length} ${isEn ? 'shots' : '图'}</span>`
-              : ''
-          }
-        </div>
+        ${
+          game.previewVideo
+            ? `<div class="card-bottom-left">
+                <span class="card-video-chip">
+                  <span class="video-chip-dot" aria-hidden="true"></span>
+                  ${isEn ? 'Live Preview' : '悬停看实机'}
+                </span>
+              </div>`
+            : ''
+        }
         <div class="card-hover-cta">
           <span class="card-hover-pill">
-            ${game.r2Live ? (isEn ? '▶ Launch Cinema Mode' : '▶ 点开即入影院畅玩') : isEn ? 'View Showcase →' : '查看作品详情 →'}
+            ${game.r2Live ? (isEn ? '▶ Launch Cinema' : '▶ 点开即入影院') : isEn ? 'View Showcase →' : '查看作品详情 →'}
           </span>
         </div>
       </div>
 
       <div class="card-body">
         <div class="card-meta-row">
-          <span class="card-genre">${escapeHtml(genreLabel)}</span>
-          <div class="card-platforms-inline">${platformHtml}</div>
-        </div>
-        <h3 class="card-title">${escapeHtml(title)}</h3>
-        ${isWide && !isEn ? `<div class="card-subtitle">${escapeHtml(game.subtitle)}</div>` : ''}
-        <p class="card-tagline">${escapeHtml(tagline)}</p>
-        <div class="card-social-row">
-          <span class="stat-pill" title="${isEn ? 'Cinema plays' : '影院游玩热度'}">
-            ▶ ${plays} ${isEn ? 'plays' : '次游玩'}
+          <span class="card-genre">
+            <span class="genre-dot" style="background:${escapeHtml(game.accentColor)}"></span>
+            ${escapeHtml(genreLabel)}
           </span>
-          <button
-            type="button"
-            class="like-btn ${isLiked ? 'is-liked' : ''}"
-            data-like-game="${escapeHtml(game.id)}"
-            aria-pressed="${isLiked ? 'true' : 'false'}"
-            title="${isEn ? 'Like this game' : '为作品点赞'}"
-          >
-            ${isLiked ? '♥' : '♡'} <span>${likes}</span>
-          </button>
+          <span class="card-meta-right">
+            ${plays > 0 ? `<span class="meta-plays">▶ ${plays}</span>` : ''}
+            <span>CADPA ${escapeHtml(game.ageRating)}</span>
+          </span>
         </div>
-        <div class="card-actions">
+
+        <h3 class="card-title">${escapeHtml(title)}</h3>
+        <p class="card-tagline">${escapeHtml(tagline)}</p>
+
+        <div class="card-actions-v4">
           ${
             game.r2Live
               ? `<button type="button" class="btn-card-play" data-action="play" data-game-id="${escapeHtml(game.id)}"><span aria-hidden="true">▶</span> ${playBtnLabel}</button>`
               : `<button type="button" class="btn-card-play btn-card-preview" data-action="detail" data-game-id="${escapeHtml(game.id)}">${playBtnLabel}</button>`
           }
           <button type="button" class="btn-card-detail" data-action="detail" data-game-id="${escapeHtml(game.id)}">
-            ${isEn ? 'Details' : '详情'}
+            ${isEn ? 'Info' : '详情'}
+          </button>
+          <button
+            type="button"
+            class="like-btn ${isLiked ? 'is-liked' : ''}"
+            data-like-game="${escapeHtml(game.id)}"
+            aria-pressed="${isLiked ? 'true' : 'false'}"
+            aria-label="${isEn ? 'Like this game' : '为作品点赞'}"
+            title="${isEn ? 'Like this game' : '为作品点赞'}"
+          >
+            ${isLiked ? '♥' : '♡'}${likes > 0 ? ` <span>${likes}</span>` : ''}
           </button>
         </div>
       </div>
