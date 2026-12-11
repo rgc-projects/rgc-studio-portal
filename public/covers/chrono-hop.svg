@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0a1628"/>
+      <stop offset="50%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#3b0764"/>
+    </linearGradient>
+    <radialGradient id="portal" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="45%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <circle cx="400" cy="215" r="148" fill="url(#portal)"/>
+  <circle cx="400" cy="215" r="96" fill="none" stroke="#7dd3fc" stroke-width="5" stroke-dasharray="18 10"/>
+  <circle cx="400" cy="215" r="64" fill="none" stroke="#fde047" stroke-width="4"/>
+  <path d="M400 165 V215 L438 236" stroke="#ffffff" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <rect x="115" y="330" width="160" height="24" rx="8" fill="#38bdf8" opacity="0.8"/>
+  <rect x="320" y="362" width="160" height="24" rx="8" fill="#a855f7" opacity="0.85"/>
+  <rect x="525" y="314" width="160" height="24" rx="8" fill="#facc15" opacity="0.85"/>
+</svg>

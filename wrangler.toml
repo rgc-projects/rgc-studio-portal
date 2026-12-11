@@ -1,0 +1,29 @@
+name = "rgc-studio-portal"
+main = "worker/index.ts"
+compatibility_date = "2026-01-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = true
+
+# 1. Create the shared R2 bucket once:
+#    npx wrangler r2 bucket create rgc-games
+# 2. Uncomment the binding below (and add routes in Cloudflare Dashboard or below):
+[[r2_buckets]]
+binding = "GAMES_BUCKET"
+bucket_name = "rgc-games"
+
+[vars]
+PORTAL_DOMAIN = "gcrdev.top"
+STUDIO_NAME = "RGC 独立游戏工作室"
+
+# Uncomment after connecting gcrdev.top zone in Cloudflare Dashboard:
+# routes = [
+#   { pattern = "gcrdev.top/*", zone_name = "gcrdev.top" },
+#   { pattern = "www.gcrdev.top/*", zone_name = "gcrdev.top" },
+#   { pattern = "*.gcrdev.top/*", zone_name = "gcrdev.top" }
+# ]
+
+[observability]
+enabled = true

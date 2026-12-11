@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b3b75"/>
+      <stop offset="52%" stop-color="#1f8ad6"/>
+      <stop offset="72%" stop-color="#ffd59e"/>
+      <stop offset="100%" stop-color="#0d2a4a"/>
+    </linearGradient>
+    <linearGradient id="car" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ff3b5c"/>
+      <stop offset="55%" stop-color="#ff7a3b"/>
+      <stop offset="100%" stop-color="#ffc247"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sky)"/>
+  <circle cx="590" cy="175" r="56" fill="#fff2cc" opacity="0.9"/>
+  <path d="M0 280 Q200 245 430 278 T800 265 L800 450 L0 450 Z" fill="#0d4a7a"/>
+  <path d="M0 325 L800 295 L800 450 L0 450 Z" fill="#182233"/>
+  <path d="M90 382 L760 330" stroke="#7dd3fc" stroke-width="4" stroke-dasharray="34 22" opacity="0.65"/>
+  <g transform="translate(380,318)">
+    <ellipse cx="0" cy="34" rx="185" ry="20" fill="#000000" opacity="0.42"/>
+    <path d="M-165 18 L-138 -12 L-55 -42 L48 -42 L115 -14 L172 6 L176 22 L-168 24 Z" fill="url(#car)"/>
+    <path d="M-45 -34 L38 -34 L82 -12 L-78 -12 Z" fill="#0f172a" opacity="0.88"/>
+    <circle cx="-102" cy="22" r="24" fill="#0f172a" stroke="#94a3b8" stroke-width="5"/>
+    <circle cx="104" cy="22" r="24" fill="#0f172a" stroke="#94a3b8" stroke-width="5"/>
+    <path d="M136 2 L172 6 L168 14 L132 10 Z" fill="#fffbeb"/>
+  </g>
+</svg>

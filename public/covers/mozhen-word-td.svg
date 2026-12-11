@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#191c22"/>
+      <stop offset="55%" stop-color="#22262e"/>
+      <stop offset="100%" stop-color="#141820"/>
+    </linearGradient>
+    <radialGradient id="ink" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#e84545" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#e84545" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#paper)"/>
+  <circle cx="400" cy="225" r="220" fill="url(#ink)"/>
+  <g stroke="#d9c6a3" stroke-opacity="0.18" stroke-width="1.5">
+    <path d="M180 75H620M180 150H620M180 225H620M180 300H620M180 375H620"/>
+    <path d="M250 75V375M325 75V375M400 75V375M475 75V375M550 75V375"/>
+  </g>
+  <rect x="285" y="110" width="230" height="230" rx="22" fill="#f3ead8" fill-opacity="0.06" stroke="#e2cda8" stroke-opacity="0.45" stroke-width="2.5"/>
+  <rect x="305" y="130" width="190" height="190" rx="14" fill="none" stroke="#e84545" stroke-opacity="0.65" stroke-width="2" stroke-dasharray="10 8"/>
+  <text x="400" y="264" text-anchor="middle" font-family="serif" font-size="146" font-weight="700" fill="#f5ecd9">墨</text>
+  <rect x="520" y="255" width="46" height="46" rx="6" fill="#c83737"/>
+  <text x="543" y="286" text-anchor="middle" font-family="serif" font-size="24" font-weight="700" fill="#fff5e6">阵</text>
+</svg>

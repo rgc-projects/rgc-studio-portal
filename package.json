@@ -1,0 +1,26 @@
+{
+  "name": "rgc-studio-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RGC Studio Official Portal & Single-Worker R2 Multi-Game Hosting Router (gcrdev.top & *.gcrdev.top)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "tsc --noEmit && vitest run && vite build",
+    "cf:dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy",
+    "deploy:dry": "npm run build && wrangler deploy --dry-run",
+    "upload:game": "node scripts/upload-game-r2.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3",
+    "vitest": "^2.1.8",
+    "wrangler": "^4.0.0"
+  }
+}
