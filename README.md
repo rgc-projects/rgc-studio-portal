@@ -1,70 +1,83 @@
-# RGC 工作室官网与单 Worker 多游戏托管网关（`rgc-studio-portal`）
+# 逐梦星空工作室官网 · DreamStar Studio Portal（`rgc-studio-portal`）
 
-面向玩家与 TapTap 厂商认证的工作室官方网站，同时内置 **1 个 Cloudflare Worker + 1 个 R2 存储桶** 的无限游戏托管路由网关。
+> 线上官网：**https://games.gcrdev.top/**  
+> GitHub 仓库：**https://github.com/rgc-projects/rgc-studio-portal**
 
-## 核心架构优势
-
-- **只消耗 1 个 Cloudflare Worker**：彻底告别每个游戏单开 Worker 触及上限的问题；
-- **泛子域名 + 子路径双路由**：
-  - `https://gcrdev.top` / `https://www.gcrdev.top` → 展示工作室官网、全部游戏陈列馆、隐私政策、适龄说明与客服支持页；
-  - `https://<gameId>.gcrdev.top/` → 自动从 R2 `games/<gameId>/` 托管游戏（100% 兼容 `cat-blade-brawl.gcrdev.top` 等老链接与老玩家独立 `localStorage` 存档！）；
-  - `https://gcrdev.top/games/<gameId>/` → 同步支持官网子路径直玩（自动 301 补全尾斜杠保证 `./assets/` 相对路径解析正确）。
-- **智能分层缓存**：`index.html` 60 秒更新，带哈希的 `assets/*` 边缘永久缓存（`immutable`），配合 `ETag / 304`，将 R2 回源读取压到极低。
+面向玩家、TapTap 厂商主页、媒体创作者与跨端分发的工作室官方网站，同时内置 **「1 个 Cloudflare Worker + 1 个共享 R2 存储桶（`rgc-games`）」** 的无限游戏托管路由网关。
 
 ---
 
-## Cloudflare 上线配置（一次性 3 步）
+## 核心特性（V3.0）
 
-1. **创建共享 R2 存储桶**：
-   ```powershell
-   npx wrangler r2 bucket create rgc-games
+- **单 Worker 无限游戏托管（彻底解除 Worker 数量上限）**
+  - `https://games.gcrdev.top/` → 逐梦星空工作室官网（支持 `/play/:gameId`、`/press`、`/about`、`/privacy`、`/support` SPA 路由）
+  - `https://games.gcrdev.top/games/<gameId>/` → 直接从共享 R2 桶 `rgc-games/games/<gameId>/` 提供在线游戏包（自动 301 补全尾斜杠）
+  - `https://<gameId>.gcrdev.top/` → 同步支持泛子域名独立直玩路由
+- **4 套独立美术风格主题引擎**（支持顶栏菜单、Hero 快捷条、`?theme=` 参数直达与 `localStorage` 防闪烁记忆）
+  - **现代极简（默认）**：`https://games.gcrdev.top/?theme=modern` — 温润瓷白底、液态玻璃悬浮顶栏、编辑杂志排版与极淡柔光画布
+  - **清新童话**：`https://games.gcrdev.top/?theme=fairytale` — 暖阳奶油纸感、衬线大标题、28px 圆润有机卡片与飘浮萤火花瓣
+  - **逐梦星穹**：`https://games.gcrdev.top/?theme=cosmos` — 深空绒黑、1px 镜面高光玻璃与星海流星夜景
+  - **赛博霓虹**：`https://games.gcrdev.top/?theme=cyber` — 锐角战术 HUD 几何、霓虹青红脉冲与透视赛博网格
+- **站内影院游玩页 `/play/:gameId`**
+  - 内嵌直玩 R2 游戏包，支持 **📱 竖屏 390px 模拟 / 🖥 16:9 宽屏切换**、**🌙 影院关灯模式**、**⛶ 原生全屏**、新窗口独立打开、键位说明、截图灯箱画廊与 TapTap 扫码卡。
+- **全站 100% 中英双语 + `Ctrl+K` 全局检索 + 媒体资料包 `/press`**
+  - 提供透明矢量 Logo（SVG）、官方简介一键复制与全部作品高清 WebP 封面下载。
+
+---
+
+## 旗下作品现状（8 款原创 · 5 款 R2 在线直玩）
+
+| 游戏 ID | 作品名称 | 类型 | 在线直玩状态 | 影院入口 |
+| :--- | :--- | :--- | :--- | :--- |
+| `cat-blade-brawl` | 猫刃突围 | 动作肉鸽 | ✅ 已接 R2 自动部署 | `/play/cat-blade-brawl` |
+| `neon-apex` | NEON APEX | 3D 竞速 | ✅ 已接 R2 自动部署 | `/play/neon-apex` |
+| `taba-squishy-lab` | 软软捏捏屋 | 解压治愈 | ✅ 已接 R2 自动部署 | `/play/taba-squishy-lab` |
+| `starlight-story` | 星辉物语 | 像素冒险 | ✅ 已接 R2 自动部署 | `/play/starlight-story` |
+| `chrono-hop` | 星枢跃者 | 像素冒险 | ✅ 已接 R2 自动部署 | `/play/chrono-hop` |
+| `mozhen-word-td` | 墨阵：字灵塔防 | 策略塔防 | 🚧 本地仓库待建仓同步 | — |
+| `starblade-survivors` | 星刃猫侠 | 动作肉鸽 | 🚧 本地仓库待建仓同步 | — |
+| `azure-horizon` | 蔚蓝地平线 | 像素冒险 | 🚧 本地仓库待建仓同步 | — |
+
+---
+
+## 新游戏 2 步快速上架
+
+1. **在游戏仓库新增 `.github/workflows/publish-r2.yml`**（自动继承 `rgc-projects` 组织级 R2 Secrets，无需新建 Worker、无需重配密钥）：
+   ```yaml
+   name: Publish Web Game to Studio R2
+   on:
+     push:
+       branches: [main]
+     workflow_dispatch:
+   jobs:
+     publish:
+       uses: rgc-projects/rgc-game-kit/.github/workflows/reusable-publish-r2.yml@main
+       with:
+         game_id: <your-game-id>
+         build_script: build
+         dist_dir: dist
+       secrets: inherit
    ```
-2. **部署官网与唯一 Router Worker**：
-   ```powershell
-   npm install
-   npm run check
-   npm run deploy
-   ```
-3. **在 Cloudflare Dashboard 绑定域名路由**：
-   - 将 `gcrdev.top/*`、`www.gcrdev.top/*` 与 `*.gcrdev.top/*` 绑定到 `rgc-studio-portal` Worker（并在 DNS 为 `*` 添加 Proxied `AAAA 100::` 泛解析记录）。
+2. **在本仓库登记元数据与高清封面**：
+   - 将 16:9 高清 WebP 封面/截图放入 `public/media/`；
+   - 在 `src/data/games.ts` 的 `STUDIO_GAMES` 追加条目（`r2Live: true`、`playUrl: '/games/<your-game-id>/'`）；
+   - 运行 `npm run check` 并推送 `main`，Cloudflare 约 20 秒自动上线。
+
+> 详细运维指南、多主题扩展规范、三层存档/后端架构与排障手册请见：[docs/OPERATIONS_AND_ONBOARDING.md](./docs/OPERATIONS_AND_ONBOARDING.md)。
 
 ---
 
-## 上传/自动发布任意游戏到 R2
-
-### 方式 A：本地一键上传单个游戏
-```powershell
-node scripts/upload-game-r2.mjs --game cat-blade-brawl --dir ../cat-blade-brawl/dist
-```
-
-### 方式 B：游戏仓库 GitHub Actions 自动发布（推荐）
-在任意游戏仓库添加 `.github/workflows/deploy-r2.yml`，直接复用 `@rgc/game-kit` 的公共发布流水线：
-
-```yaml
-name: Publish Web to RGC Portal R2
-on:
-  push:
-    branches: [main]
-jobs:
-  publish:
-    uses: rgc-projects/rgc-game-kit/.github/workflows/reusable-publish-r2.yml@main
-    with:
-      game_id: cat-blade-brawl
-      build_script: build:web
-    secrets:
-      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-```
-*(在 `rgc-projects` 组织级 Secrets 配一次这 3 个 R2 S3 凭据，旗下所有游戏仓库自动继承，每次 `push main` 10 秒增量上架！)*
-
----
-
-## 日常命令
+## 日常研发命令
 
 ```powershell
+npm install      # 安装依赖
 npm run dev      # 本地预览官网 (http://localhost:5180)
-npm run check    # tsc --noEmit + vitest run + vite build
-npm run cf:dev   # 本地模拟 Worker + Assets 运行
-npm run deploy   # 部署至 Cloudflare Workers
+npm run check    # tsc --noEmit && vitest run && vite build（提交前必跑）
+npm run cf:dev   # 本地模拟 Cloudflare Worker + Assets 路由
+npm run deploy   # 手动部署至 Cloudflare Workers（常规推送 main 自动部署）
 ```
+
+## 文档索引
+
+- [AGENTS.md](./AGENTS.md) — 本仓库工程边界、防坑红线与 AI 协作交付规范
+- [docs/OPERATIONS_AND_ONBOARDING.md](./docs/OPERATIONS_AND_ONBOARDING.md) — 新游戏上架 SOP、多风格开发指南、存档与后端演进、Cloudflare 排障手册
