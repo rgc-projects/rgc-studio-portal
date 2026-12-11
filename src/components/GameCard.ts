@@ -22,20 +22,25 @@ export function renderGameCard(game: StudioGameEntry, locale: Locale, isWide = f
         : 'badge-beta';
 
   const platformHtml = game.platforms
-    .slice(0, 3)
+    .slice(0, isWide ? 3 : 2)
     .map((p) => `<span class="platform-chip">${escapeHtml(p)}</span>`)
     .join('');
 
   const playBtnLabel = game.r2Live
     ? locale === 'en'
-      ? '▶ Play Now'
-      : '▶ 影院试玩'
+      ? 'Play Now'
+      : '影院直玩'
     : locale === 'en'
-      ? 'Preview Info'
-      : '查看详情';
+      ? 'Explore'
+      : '查看档案';
 
   return `
-    <article class="game-card ${isWide ? 'game-card-wide' : ''}" data-game-id="${escapeHtml(game.id)}" style="--card-accent:${escapeHtml(game.accentColor)}">
+    <article
+      class="game-card ${isWide ? 'game-card-wide' : ''}"
+      data-game-id="${escapeHtml(game.id)}"
+      data-spotlight="true"
+      style="--card-accent:${escapeHtml(game.accentColor)}"
+    >
       <div class="card-cover-wrap" data-action="${game.r2Live ? 'play' : 'detail'}" data-game-id="${escapeHtml(game.id)}">
         <img src="${escapeHtml(game.cover)}" alt="${escapeHtml(title)}" loading="lazy" />
         <div class="card-cover-scrim"></div>
@@ -47,30 +52,32 @@ export function renderGameCard(game: StudioGameEntry, locale: Locale, isWide = f
         </div>
         ${
           game.screenshots.length > 1
-            ? `<span class="card-shot-count">🖼 ${game.screenshots.length}</span>`
+            ? `<span class="card-shot-count">${game.screenshots.length} ${locale === 'en' ? 'shots' : '图'}</span>`
             : ''
         }
         <div class="card-hover-cta">
-          <span>${game.r2Live ? (locale === 'en' ? '▶ Launch in Cinema' : '▶ 点击即入影院畅玩') : locale === 'en' ? 'View Showcase' : '查看作品详情'}</span>
+          <span class="card-hover-pill">
+            ${game.r2Live ? (locale === 'en' ? '▶ Launch Cinema Mode' : '▶ 点开即入影院畅玩') : locale === 'en' ? 'View Showcase →' : '查看作品详情 →'}
+          </span>
         </div>
       </div>
+
       <div class="card-body">
         <div class="card-meta-row">
           <span class="card-genre">${escapeHtml(genreLabel)}</span>
-          <span class="card-version-inline">${escapeHtml(game.version)}</span>
+          <div class="card-platforms-inline">${platformHtml}</div>
         </div>
         <h3 class="card-title">${escapeHtml(title)}</h3>
-        <div class="card-subtitle">${escapeHtml(game.subtitle)}</div>
+        ${isWide && locale !== 'en' ? `<div class="card-subtitle">${escapeHtml(game.subtitle)}</div>` : ''}
         <p class="card-tagline">${escapeHtml(tagline)}</p>
-        <div class="card-platforms">${platformHtml}</div>
         <div class="card-actions">
           ${
             game.r2Live
-              ? `<button type="button" class="btn-card-play" data-action="play" data-game-id="${escapeHtml(game.id)}">${playBtnLabel}</button>`
+              ? `<button type="button" class="btn-card-play" data-action="play" data-game-id="${escapeHtml(game.id)}"><span aria-hidden="true">▶</span> ${playBtnLabel}</button>`
               : `<button type="button" class="btn-card-play btn-card-preview" data-action="detail" data-game-id="${escapeHtml(game.id)}">${playBtnLabel}</button>`
           }
           <button type="button" class="btn-card-detail" data-action="detail" data-game-id="${escapeHtml(game.id)}">
-            ${locale === 'en' ? 'Info' : '详情'}
+            ${locale === 'en' ? 'Details' : '详情'}
           </button>
         </div>
       </div>

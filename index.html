@@ -1,21 +1,33 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="modern">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>逐梦星空工作室 · DreamStar Studio — 原创跨端精品游戏官网</title>
     <meta
       name="description"
-      content="逐梦星空工作室（DreamStar Studio）官方网站，集中陈列《猫刃突围》《NEON APEX》《软软捏捏屋》《星辉物语》《星枢跃者》等全部原创作品，支持站内影院模式即点即玩与 TapTap 跨端体验。"
+      content="逐梦星空工作室（DreamStar Studio）官方网站，集中陈列《猫刃突围》《NEON APEX》《软软捏捏屋》《星辉物语》《星枢跃者》等全部原创作品，支持现代极简、清新童话、逐梦星穹、赛博霓虹多风格自由切换与站内影院即点即玩。"
     />
     <link rel="icon" type="image/svg+xml" href="/brand/dreamstar-logo.svg" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="逐梦星空工作室 · DreamStar Studio" />
     <meta
       property="og:description"
-      content="专注高爽感、强交互、打开即玩的原创跨端精品游戏。点开即入影院模式畅玩全部自研作品。"
+      content="专注高爽感、强交互、打开即玩的原创跨端精品游戏。支持多风格切换与站内影院模式畅玩全部自研作品。"
     />
     <meta property="og:image" content="/media/cat-blade-brawl-cover.webp" />
+    <script>
+      (function () {
+        try {
+          var valid = { modern: 1, fairytale: 1, cosmos: 1, cyber: 1 };
+          var q = new URLSearchParams(window.location.search).get('theme');
+          var s = window.localStorage.getItem('dreamstar_theme_v3');
+          var t = valid[q] ? q : valid[s] ? s : 'modern';
+          document.documentElement.dataset.theme = t;
+          document.documentElement.style.colorScheme = t === 'cosmos' || t === 'cyber' ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="app"></div>
