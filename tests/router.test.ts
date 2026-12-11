@@ -37,15 +37,15 @@ describe('Single-Worker R2 Dual-Router', () => {
     const env = createMockEnv({});
     const homeRes = await handlePortalRequest(new Request('https://gcrdev.top/'), env);
     expect(homeRes.status).toBe(200);
-    expect(await homeRes.text()).toBe('PORTAL_ASSET:/index.html');
+    expect(await homeRes.text()).toBe('PORTAL_ASSET:/');
 
     const privacyRes = await handlePortalRequest(new Request('https://www.gcrdev.top/privacy'), env);
     expect(privacyRes.status).toBe(200);
-    expect(await privacyRes.text()).toBe('PORTAL_ASSET:/index.html');
+    expect(await privacyRes.text()).toBe('PORTAL_ASSET:/');
 
     const gamesPortalRes = await handlePortalRequest(new Request('https://games.gcrdev.top/'), env);
     expect(gamesPortalRes.status).toBe(200);
-    expect(await gamesPortalRes.text()).toBe('PORTAL_ASSET:/index.html');
+    expect(await gamesPortalRes.text()).toBe('PORTAL_ASSET:/');
 
     const coverRes = await handlePortalRequest(
       new Request('https://gcrdev.top/covers/cat-blade-brawl.jpg'),

@@ -228,10 +228,16 @@ export async function handlePortalRequest(
     return new Response('ASSETS binding not configured', { status: 503 });
   }
 
+  // Otherwise serve the Studio Official Website from Static Assets.
+  // NOTE: Cloudflare Workers Static Assets redirects `/index.html` -> `/` by default!
+  // Always fetch `/` (not `/index.html`) for SPA routes to avoid ERR_TOO_MANY_REDIRECTS.
   const normalizedPath = url.pathname.replace(/\/+$/, '') || '/';
+  if (normalizedPath === '/') {
+    return env.ASSETS.fetch(request);
+  }
   if (PORTAL_SPA_ROUTES.has(normalizedPath)) {
-    const indexUrl = new URL('/index.html', url.origin);
-    return env.ASSETS.fetch(new Request(indexUrl.toString(), request));
+    const rootUrl = new URL('/', url.origin);
+    return env.ASSETS.fetch(new Request(rootUrl.toString(), request));
   }
 
   return env.ASSETS.fetch(request);
