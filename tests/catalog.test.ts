@@ -15,6 +15,12 @@ describe('Studio game catalog integrity', () => {
       expect(game.playUrl).toBe(`/games/${game.id}/`);
       const coverAbs = path.join(publicDir, game.cover.replace(/^\/+/, ''));
       expect(fs.existsSync(coverAbs)).toBe(true);
+      for (const shot of game.screenshots) {
+        expect(fs.existsSync(path.join(publicDir, shot.src.replace(/^\/+/, '')))).toBe(true);
+      }
+      if (game.taptapQr) {
+        expect(fs.existsSync(path.join(publicDir, game.taptapQr.replace(/^\/+/, '')))).toBe(true);
+      }
     }
   });
 });

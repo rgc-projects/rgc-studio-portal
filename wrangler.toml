@@ -16,7 +16,7 @@ bucket_name = "rgc-games"
 
 [vars]
 PORTAL_DOMAIN = "gcrdev.top"
-STUDIO_NAME = "RGC 独立游戏工作室"
+STUDIO_NAME = "逐梦星空工作室"
 
 # Uncomment after connecting gcrdev.top zone in Cloudflare Dashboard:
 # routes = [

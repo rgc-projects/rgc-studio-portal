@@ -47,6 +47,17 @@ describe('Single-Worker R2 Dual-Router', () => {
     expect(gamesPortalRes.status).toBe(200);
     expect(await gamesPortalRes.text()).toBe('PORTAL_ASSET:/');
 
+    const playPageRes = await handlePortalRequest(
+      new Request('https://games.gcrdev.top/play/cat-blade-brawl'),
+      env,
+    );
+    expect(playPageRes.status).toBe(200);
+    expect(await playPageRes.text()).toBe('PORTAL_ASSET:/');
+
+    const pressRes = await handlePortalRequest(new Request('https://games.gcrdev.top/press'), env);
+    expect(pressRes.status).toBe(200);
+    expect(await pressRes.text()).toBe('PORTAL_ASSET:/');
+
     const coverRes = await handlePortalRequest(
       new Request('https://gcrdev.top/covers/cat-blade-brawl.jpg'),
       env,

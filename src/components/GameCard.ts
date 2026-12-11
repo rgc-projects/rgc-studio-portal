@@ -1,6 +1,6 @@
-import type { StudioGameEntry } from '../data/games';
+import type { Locale, StudioGameEntry } from '../data/games';
 
-function escapeHtml(raw: string): string {
+export function escapeHtml(raw: string): string {
   return raw
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -8,7 +8,12 @@ function escapeHtml(raw: string): string {
     .replace(/"/g, '&quot;');
 }
 
-export function renderGameCard(game: StudioGameEntry): string {
+export function renderGameCard(game: StudioGameEntry, locale: Locale, isWide = false): string {
+  const title = locale === 'en' ? game.titleEn : game.title;
+  const genreLabel = locale === 'en' ? game.genreLabelEn : game.genreLabel;
+  const tagline = locale === 'en' ? game.taglineEn : game.tagline;
+  const statusLabel = locale === 'en' ? game.statusLabelEn : game.statusLabel;
+
   const badgeClass =
     game.status === 'featured'
       ? 'badge-featured'
@@ -17,32 +22,55 @@ export function renderGameCard(game: StudioGameEntry): string {
         : 'badge-beta';
 
   const platformHtml = game.platforms
+    .slice(0, 3)
     .map((p) => `<span class="platform-chip">${escapeHtml(p)}</span>`)
     .join('');
 
+  const playBtnLabel = game.r2Live
+    ? locale === 'en'
+      ? '▶ Play Now'
+      : '▶ 影院试玩'
+    : locale === 'en'
+      ? 'Preview Info'
+      : '查看详情';
+
   return `
-    <article class="game-card" data-game-id="${escapeHtml(game.id)}">
-      <div class="card-cover-wrap" data-action="detail" data-game-id="${escapeHtml(game.id)}">
-        <img src="${escapeHtml(game.cover)}" alt="${escapeHtml(game.title)} 封面" loading="lazy" />
+    <article class="game-card ${isWide ? 'game-card-wide' : ''}" data-game-id="${escapeHtml(game.id)}" style="--card-accent:${escapeHtml(game.accentColor)}">
+      <div class="card-cover-wrap" data-action="${game.r2Live ? 'play' : 'detail'}" data-game-id="${escapeHtml(game.id)}">
+        <img src="${escapeHtml(game.cover)}" alt="${escapeHtml(title)}" loading="lazy" />
+        <div class="card-cover-scrim"></div>
         <div class="card-badges">
-          <span class="badge ${badgeClass}">${escapeHtml(game.statusLabel)}</span>
-          <span class="badge badge-age">CADPA ${escapeHtml(game.ageRating)}</span>
+          <span class="badge ${badgeClass}">
+            ${game.r2Live ? '<span class="live-dot"></span>' : ''}${escapeHtml(statusLabel)}
+          </span>
+          <span class="badge badge-age">${escapeHtml(game.version)} · ${escapeHtml(game.ageRating)}</span>
+        </div>
+        ${
+          game.screenshots.length > 1
+            ? `<span class="card-shot-count">🖼 ${game.screenshots.length}</span>`
+            : ''
+        }
+        <div class="card-hover-cta">
+          <span>${game.r2Live ? (locale === 'en' ? '▶ Launch in Cinema' : '▶ 点击即入影院畅玩') : locale === 'en' ? 'View Showcase' : '查看作品详情'}</span>
         </div>
       </div>
       <div class="card-body">
         <div class="card-meta-row">
-          <span class="card-genre">${escapeHtml(game.genreLabel)}</span>
+          <span class="card-genre">${escapeHtml(genreLabel)}</span>
+          <span class="card-version-inline">${escapeHtml(game.version)}</span>
         </div>
-        <h3 class="card-title">${escapeHtml(game.title)}</h3>
+        <h3 class="card-title">${escapeHtml(title)}</h3>
         <div class="card-subtitle">${escapeHtml(game.subtitle)}</div>
-        <p class="card-tagline">${escapeHtml(game.tagline)}</p>
+        <p class="card-tagline">${escapeHtml(tagline)}</p>
         <div class="card-platforms">${platformHtml}</div>
         <div class="card-actions">
-          <a class="btn-card-play" href="${escapeHtml(game.playUrl)}" target="_blank" rel="noopener noreferrer">
-            ▶ 立即游玩
-          </a>
+          ${
+            game.r2Live
+              ? `<button type="button" class="btn-card-play" data-action="play" data-game-id="${escapeHtml(game.id)}">${playBtnLabel}</button>`
+              : `<button type="button" class="btn-card-play btn-card-preview" data-action="detail" data-game-id="${escapeHtml(game.id)}">${playBtnLabel}</button>`
+          }
           <button type="button" class="btn-card-detail" data-action="detail" data-game-id="${escapeHtml(game.id)}">
-            详情
+            ${locale === 'en' ? 'Info' : '详情'}
           </button>
         </div>
       </div>

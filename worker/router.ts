@@ -26,7 +26,11 @@ export interface PortalWorkerEnv {
 
 const RESERVED_PORTAL_SUBDOMAINS = new Set(['www', 'studio', 'portal', 'games', 'play', 'hub']);
 const GAME_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,62}$/;
-const PORTAL_SPA_ROUTES = new Set(['/', '/about', '/privacy', '/support']);
+const PORTAL_SPA_ROUTES = new Set(['/', '/about', '/privacy', '/support', '/press']);
+
+function isPortalSpaPath(normalizedPath: string): boolean {
+  return PORTAL_SPA_ROUTES.has(normalizedPath) || /^\/play\/[a-z0-9][a-z0-9-]{0,62}$/i.test(normalizedPath);
+}
 
 const MIME_BY_EXT: Record<string, string> = {
   html: 'text/html; charset=utf-8',
@@ -137,7 +141,7 @@ function hasPathTraversal(relPath: string, rawUrl?: string): boolean {
 }
 
 function renderNotFoundPage(gameId: string): Response {
-  const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>游戏尚未上架 — RGC 工作室</title><style>body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#070b14;color:#f1f5f9;font-family:system-ui,sans-serif;text-align:center;padding:24px}a{display:inline-block;margin-top:16px;padding:10px 20px;border-radius:10px;background:#0ea5e9;color:#fff;text-decoration:none;font-weight:700}</style></head><body><main><h1>404 · 未找到游戏资源</h1><p>作品 <code>${gameId}</code> 尚未同步至云端 R2 托管或路径不存在。</p><a href="/">返回 RGC 工作室官网</a></main></body></html>`;
+  const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>游戏尚未上架 — 逐梦星空工作室</title><style>body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#050814;color:#f1f5f9;font-family:system-ui,sans-serif;text-align:center;padding:24px}a{display:inline-block;margin-top:16px;padding:10px 22px;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;text-decoration:none;font-weight:700}</style></head><body><main><h1>404 · 未找到游戏资源</h1><p>作品 <code>${gameId}</code> 尚未同步至云端 R2 托管或路径不存在。</p><a href="/">返回逐梦星空工作室官网</a></main></body></html>`;
   return new Response(html, {
     status: 404,
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
@@ -234,7 +238,7 @@ export async function handlePortalRequest(
   if (normalizedPath === '/') {
     return env.ASSETS.fetch(request);
   }
-  if (PORTAL_SPA_ROUTES.has(normalizedPath)) {
+  if (isPortalSpaPath(normalizedPath)) {
     const rootUrl = new URL('/', url.origin);
     return env.ASSETS.fetch(new Request(rootUrl.toString(), request));
   }
