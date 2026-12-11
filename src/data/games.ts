@@ -21,6 +21,8 @@ export interface StudioGameEntry {
   description: string;
   descriptionEn: string;
   cover: string;
+  /** Optional muted 5s gameplay MP4 clip played on card/hero hover. */
+  previewVideo?: string;
   screenshots: GameScreenshot[];
   status: 'featured' | 'live' | 'beta';
   statusLabel: string;
@@ -95,6 +97,7 @@ export const STUDIO_GAMES: StudioGameEntry[] = [
     descriptionEn:
       'Command 6 cyber-feline heroes wielding 6 simultaneous upgradable weapons across Bamboo Forest, Neon Shrine, and Cyber Void. Chain elemental resonances and challenge 10 multi-phase bosses.',
     cover: '/media/cat-blade-brawl-cover.webp',
+    previewVideo: '/media/cat-blade-brawl-preview.mp4',
     screenshots: [
       {
         src: '/media/cat-blade-brawl-cover.webp',
@@ -152,6 +155,7 @@ export const STUDIO_GAMES: StudioGameEntry[] = [
     descriptionEn:
       'Drift across 10 elevated neon highways, suspension bridges, and touge mountain passes in 5 tuned supercars with full bloom lighting and dynamic synthwave audio.',
     cover: '/media/neon-apex-cover.webp',
+    previewVideo: '/media/neon-apex-preview.mp4',
     screenshots: [
       {
         src: '/media/neon-apex-shot1.webp',
@@ -376,21 +380,21 @@ export const STUDIO_GAMES: StudioGameEntry[] = [
       '在棋盘宣纸上落字成阵！「木+木→林」「火+火→炎」「金+水」触发五行阵法羁绊，每一回合灵活拖动组合汉字单位，以独特东方文字美学抵御连绵妖潮。',
     descriptionEn:
       'Fuse Chinese characters on an ink-wash chessboard—combine wood into forest, fire into blaze, and chain five-element grid synergies against incoming waves.',
-    cover: '/covers/mozhen-word-td.svg',
+    cover: '/media/mozhen-word-td-cover.webp',
     screenshots: [
       {
-        src: '/covers/mozhen-word-td.svg',
-        caption: '墨阵 · 水墨字灵阵法概念主视觉',
-        captionEn: 'Mozhen Ink-Wash Key Art',
+        src: '/media/mozhen-word-td-cover.webp',
+        caption: '墨阵 · 宣纸水墨布阵与汉字合成实机画面',
+        captionEn: 'Mozhen Ink-Wash Grid & Character Fusion',
       },
     ],
-    status: 'beta',
-    statusLabel: '即将上架',
-    statusLabelEn: 'Coming Soon',
+    status: 'live',
+    statusLabel: '在线可玩',
+    statusLabelEn: 'Playable',
     version: 'V0.1',
     ageRating: '8+',
-    r2Live: false,
-    platforms: ['TapTap H5', 'Web 网页'],
+    r2Live: true,
+    platforms: ['Web 影院直玩', 'TapTap H5'],
     controls: '鼠标/触屏拖拽汉字落位与合成，支持 1× / 2× 战斗倍速',
     controlsEn: 'Drag and drop characters to fuse and arrange grid synergies.',
     controlBadges: [
@@ -408,7 +412,7 @@ export const STUDIO_GAMES: StudioGameEntry[] = [
       'Minimalist ink aesthetics under 100 KB',
     ],
     playUrl: '/games/mozhen-word-td/',
-    githubUrl: 'https://github.com/rgc-projects',
+    githubUrl: 'https://github.com/rgc-projects/mozhen-word-td',
   },
   {
     id: 'starblade-survivors',
@@ -432,14 +436,24 @@ export const STUDIO_GAMES: StudioGameEntry[] = [
         caption: '星刃猫侠 · 赛博竹林决战主视觉',
         captionEn: 'Starblade Survivors Key Art',
       },
+      {
+        src: '/media/starblade-survivors-shot1.webp',
+        caption: '霓虹首领决战实机画面',
+        captionEn: 'Neon Boss Fight Gameplay',
+      },
+      {
+        src: '/media/starblade-survivors-shot2.webp',
+        caption: '满屏弹幕清怪生存实机',
+        captionEn: 'Bullet-Heaven Swarm Survival',
+      },
     ],
-    status: 'beta',
-    statusLabel: '经典原型',
-    statusLabelEn: 'Classic',
+    status: 'live',
+    statusLabel: '在线可玩',
+    statusLabelEn: 'Playable',
     version: 'V2.8',
     ageRating: '12+',
-    r2Live: false,
-    platforms: ['Web 网页', 'TapTap H5'],
+    r2Live: true,
+    platforms: ['Web 影院直玩', 'TapTap H5'],
     controls: 'WASD / 方向键走位，自动瞄准射击，支持 Q萌 / 立绘实时切换',
     controlsEn: 'WASD / Arrow keys to dodge & kite, auto-aim weapons.',
     controlBadges: [
@@ -457,7 +471,7 @@ export const STUDIO_GAMES: StudioGameEntry[] = [
       'Silky-smooth bullet-heaven survival action',
     ],
     playUrl: '/games/starblade-survivors/',
-    githubUrl: 'https://github.com/rgc-projects',
+    githubUrl: 'https://github.com/rgc-projects/starblade-survivors',
   },
   {
     id: 'azure-horizon',
@@ -474,26 +488,27 @@ export const STUDIO_GAMES: StudioGameEntry[] = [
       '沿着碧海晴空的悬崖海岸线自由驰骋，实时切换多款 V12 超跑与车漆配色，体验电影级大气散射、海面反射与动态引擎声浪。',
     descriptionEn:
       'Cruise sunlit coastal cliffs with real-time ocean reflections, PBR supercars, instant paint swaps, and dynamic engine acoustics.',
-    cover: '/covers/azure-horizon.svg',
+    cover: '/media/azure-horizon-cover.webp',
     screenshots: [
       {
-        src: '/covers/azure-horizon.svg',
-        caption: '蔚蓝地平线 · 悬崖海岸超跑概念图',
-        captionEn: 'Azure Horizon Coastal Concept',
+        src: '/media/azure-horizon-cover.webp',
+        caption: '蔚蓝地平线 · 黄金时刻海滨棕榈大道实拍',
+        captionEn: 'Azure Horizon Sunset Palm Coast 3D',
       },
     ],
-    status: 'beta',
-    statusLabel: '3D 演示',
-    statusLabelEn: '3D Demo',
+    status: 'live',
+    statusLabel: '在线可玩',
+    statusLabelEn: 'Playable',
     version: 'V1.0',
     ageRating: '8+',
-    r2Live: false,
-    platforms: ['桌面 Web 网页'],
-    controls: 'WASD / 方向键驾驶，Space 手刹漂移，支持视角切换与实时换车',
-    controlsEn: 'WASD to drive, Space handbrake, switch cars & paint presets live.',
+    r2Live: true,
+    platforms: ['Web 影院直玩', '3D PBR 超跑'],
+    controls: 'WASD / 方向键驾驶，Space 手刹漂移，G 换车换漆，C 切视角',
+    controlsEn: 'WASD to drive, Space handbrake, G garage & paint, C camera.',
     controlBadges: [
       { key: 'WASD', label: '公路驰骋' },
       { key: 'SPACE', label: '手刹漂移' },
+      { key: 'G / C', label: '换车 / 视角' },
     ],
     highlights: [
       '碧海晴空海岸线地形与实时海洋光影渲染',
@@ -506,20 +521,20 @@ export const STUDIO_GAMES: StudioGameEntry[] = [
       'Dynamic procedural V12 engine audio',
     ],
     playUrl: '/games/azure-horizon/',
-    githubUrl: 'https://github.com/rgc-projects',
+    githubUrl: 'https://github.com/rgc-projects/azure-horizon',
   },
 ];
 
 export const STUDIO_DEVLOGS: DevlogEntry[] = [
   {
     date: '2026-12-11',
-    gameId: 'cat-blade-brawl',
-    gameTitle: '猫刃突围',
-    tag: '重大更新',
-    title: '逐梦星空官网 V2.0 与跨端统一发布底座正式上线',
-    titleEn: 'DreamStar Studio Portal V2.0 & Unified Cloud R2 Hosting Launch',
-    summary: '全线作品接入统一多平台 SDK 与云端 R2 加速托管，官网新增影院全屏直玩模式、高清实拍画廊与创作者资料包。',
-    summaryEn: 'All studio titles now run on our unified multi-platform SDK and R2 edge hosting with in-portal Cinema Mode.',
+    gameId: 'azure-horizon',
+    gameTitle: '逐梦星空',
+    tag: 'V3.1 里程碑',
+    title: '全矩阵 8 款作品 100% 接通 R2 影院直玩 + 多风格主题与悬停实机预览上线',
+    titleEn: 'All 8 Studio Games Live on R2 + 4 Themes, Hover Video Previews & D1 Sync',
+    summary: '《墨阵：字灵塔防》《星刃猫侠》《蔚蓝地平线》同步接入共享 R2 云托管；官网支持 4 套独立美术风格、悬停 5 秒实机短片与 D1 跨设备云存档接口。',
+    summaryEn: 'All 8 titles are now instant-play via our single-Worker R2 gateway, featuring 4 art-directed themes, hover gameplay videos, and D1 cloud sync.',
   },
   {
     date: '2026-12-09',

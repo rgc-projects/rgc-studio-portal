@@ -25,18 +25,24 @@
 
 ---
 
-## 旗下作品现状（8 款原创 · 5 款 R2 在线直玩）
+## 旗下作品现状（8/8 全部已接 R2 在线直玩）
 
-| 游戏 ID | 作品名称 | 类型 | 在线直玩状态 | 影院入口 |
-| :--- | :--- | :--- | :--- | :--- |
-| `cat-blade-brawl` | 猫刃突围 | 动作肉鸽 | ✅ 已接 R2 自动部署 | `/play/cat-blade-brawl` |
-| `neon-apex` | NEON APEX | 3D 竞速 | ✅ 已接 R2 自动部署 | `/play/neon-apex` |
-| `taba-squishy-lab` | 软软捏捏屋 | 解压治愈 | ✅ 已接 R2 自动部署 | `/play/taba-squishy-lab` |
-| `starlight-story` | 星辉物语 | 像素冒险 | ✅ 已接 R2 自动部署 | `/play/starlight-story` |
-| `chrono-hop` | 星枢跃者 | 像素冒险 | ✅ 已接 R2 自动部署 | `/play/chrono-hop` |
-| `mozhen-word-td` | 墨阵：字灵塔防 | 策略塔防 | 🚧 本地仓库待建仓同步 | — |
-| `starblade-survivors` | 星刃猫侠 | 动作肉鸽 | 🚧 本地仓库待建仓同步 | — |
-| `azure-horizon` | 蔚蓝地平线 | 像素冒险 | 🚧 本地仓库待建仓同步 | — |
+| 游戏 ID | 作品名称 | 类型 | 在线直玩状态 | 悬停实机视频 | 影院入口 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `cat-blade-brawl` | 猫刃突围 | 动作肉鸽 | ✅ 已接 R2 自动部署 | ✅ 5s 实机短片 | `/play/cat-blade-brawl` |
+| `neon-apex` | NEON APEX | 3D 竞速 | ✅ 已接 R2 自动部署 | ✅ 5s 实机短片 | `/play/neon-apex` |
+| `taba-squishy-lab` | 软软捏捏屋 | 解压治愈 | ✅ 已接 R2 自动部署 | — | `/play/taba-squishy-lab` |
+| `starlight-story` | 星辉物语 | 像素冒险 | ✅ 已接 R2 自动部署 | — | `/play/starlight-story` |
+| `chrono-hop` | 星枢跃者 | 像素冒险 | ✅ 已接 R2 自动部署 | — | `/play/chrono-hop` |
+| `mozhen-word-td` | 墨阵：字灵塔防 | 策略塔防 | ✅ 已接 R2 自动部署 | — | `/play/mozhen-word-td` |
+| `starblade-survivors` | 星刃猫侠 | 动作肉鸽 | ✅ 已接 R2 自动部署 | — | `/play/starblade-survivors` |
+| `azure-horizon` | 蔚蓝地平线 | 3D 竞速 | ✅ 已接 R2 自动部署 | — | `/play/azure-horizon` |
+
+## 2 步开启全球跨设备云存档与热度统计（Cloudflare D1）
+
+本单 Worker 已内置 `/api/stats`、`/api/saves/:gameId`（乐观锁防覆盖）与 `/api/leaderboard/:gameId`，首次请求自动建表（`db/schema.sql`）。未绑定 D1 时自动优雅降级为浏览器本地存档；需要开启跨设备云同步时，在 Cloudflare Dashboard：
+1. 进入 **存储和数据库 → D1 SQLite 数据库 → 创建**，新建数据库（如 `rgc-studio-db`）；
+2. 进入 **Workers 和 Pages → `rgc-studio-portal` → 设置 → 绑定 → 添加 D1 数据库**，变量名称填 **`DB`**，选择刚才创建的数据库保存即可立即生效（0 新增 Worker）。
 
 ---
 

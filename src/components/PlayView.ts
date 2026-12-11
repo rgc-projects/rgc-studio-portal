@@ -1,13 +1,23 @@
 import { STUDIO_GAMES, STUDIO_META, type Locale, type StudioGameEntry } from '../data/games';
+import type { GameStatItem, StatsBackendMode } from '../services/statsClient';
 import { escapeHtml } from './GameCard';
 
 export type CinemaViewportMode = 'desktop' | 'mobile';
+
+export interface PlayViewContext {
+  stat: GameStatItem;
+  isLiked: boolean;
+  backendMode: StatsBackendMode;
+  cloudPlayerId: string;
+  cloudStatusMsg?: string;
+}
 
 export function renderPlayView(
   game: StudioGameEntry,
   locale: Locale,
   lightsOff: boolean,
   viewportMode: CinemaViewportMode = 'desktop',
+  ctx?: PlayViewContext,
 ): string {
   const isEn = locale === 'en';
   const title = isEn ? game.titleEn : game.title;
@@ -16,6 +26,10 @@ export function renderPlayView(
   const highlights = isEn ? game.highlightsEn : game.highlights;
   const genreLabel = isEn ? game.genreLabelEn : game.genreLabel;
   const subtitle = isEn ? game.taglineEn : game.subtitle;
+  const stat = ctx?.stat ?? { plays: 0, likes: 0 };
+  const isLiked = ctx?.isLiked ?? false;
+  const backendMode = ctx?.backendMode ?? 'fallback';
+  const cloudPlayerId = ctx?.cloudPlayerId ?? 'ds_guest01';
 
   const related = STUDIO_GAMES.filter((g) => g.id !== game.id && g.r2Live).slice(0, 4);
 
@@ -66,7 +80,7 @@ export function renderPlayView(
         <div class="play-crumb-meta">
           <span class="badge badge-live"><span class="live-dot"></span>${escapeHtml(genreLabel)}</span>
           <span class="play-crumb-title">${escapeHtml(title)}</span>
-          <span class="play-crumb-ver">${escapeHtml(game.version)}</span>
+          <span class="play-crumb-ver">${escapeHtml(game.version)} · ▶ ${stat.plays}</span>
         </div>
       </div>
 
@@ -108,6 +122,14 @@ export function renderPlayView(
             </div>
           </div>
           <div class="cinema-dock-actions">
+            <button
+              type="button"
+              class="dock-btn ${isLiked ? 'is-liked-dock' : ''}"
+              data-like-game="${escapeHtml(game.id)}"
+              aria-pressed="${isLiked ? 'true' : 'false'}"
+            >
+              ${isLiked ? '♥' : '♡'} ${isEn ? 'Like' : '点赞'} (${stat.likes})
+            </button>
             ${
               game.r2Live
                 ? `
@@ -158,6 +180,53 @@ export function renderPlayView(
             <h3>${isEn ? 'Controls' : '快捷操作指南'}</h3>
             <div class="control-keys-list">${keyBadgesHtml}</div>
             <p class="control-note">${escapeHtml(controls)}</p>
+          </div>
+
+          <div class="detail-panel cloud-sync-panel">
+            <div class="cloud-sync-head">
+              <h3>☁️ ${isEn ? 'Cross-Device Cloud Save' : '跨设备云存档同步'}</h3>
+              <span class="cloud-mode-badge ${backendMode === 'd1' ? 'is-online' : ''}">
+                ${
+                  backendMode === 'd1'
+                    ? isEn
+                      ? 'D1 Online'
+                      : 'D1 云端已就绪'
+                    : isEn
+                      ? 'Local + Code'
+                      : '本地双槽模式'
+                }
+              </span>
+            </div>
+            <p class="control-note">
+              ${
+                backendMode === 'd1'
+                  ? isEn
+                    ? 'Enter the same Sync ID on desktop & mobile to back up or restore browser saves.'
+                    : '在电脑与手机输入同一个同步口令，即可一键备份或恢复当前游戏存档。'
+                  : isEn
+                    ? 'Local browser saves are active. Bind Cloudflare D1 (`DB`) in Worker settings to enable global cloud sync.'
+                    : '当前已自动启用浏览器本地持久化存档；在 Cloudflare Worker 绑定 D1 数据库（变量名 DB）后即自动开启跨设备云同步。'
+              }
+            </p>
+            <div class="cloud-sync-controls">
+              <input
+                type="text"
+                id="cloud-player-id"
+                class="cloud-sync-input"
+                value="${escapeHtml(cloudPlayerId)}"
+                maxlength="48"
+                placeholder="${isEn ? 'Sync ID (e.g. ds_hero01)' : '输入同步口令 (4-48位字母数字)'}"
+              />
+              <div class="cloud-sync-btns">
+                <button type="button" class="dock-btn" id="btn-cloud-upload" data-game-id="${escapeHtml(game.id)}">
+                  ↑ ${isEn ? 'Backup' : '上传云端'}
+                </button>
+                <button type="button" class="dock-btn" id="btn-cloud-download" data-game-id="${escapeHtml(game.id)}">
+                  ↓ ${isEn ? 'Restore' : '拉取同步'}
+                </button>
+              </div>
+            </div>
+            ${ctx?.cloudStatusMsg ? `<div class="cloud-sync-msg">${escapeHtml(ctx.cloudStatusMsg)}</div>` : ''}
           </div>
 
           <div class="detail-panel">

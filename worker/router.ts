@@ -1,3 +1,5 @@
+import { handleApiRequest, type D1DatabaseLike } from './api';
+
 export interface R2ObjectBodyLike {
   body: ReadableStream | string | Uint8Array | null;
   httpEtag?: string;
@@ -20,6 +22,7 @@ export interface AssetsFetcherLike {
 export interface PortalWorkerEnv {
   ASSETS?: AssetsFetcherLike;
   GAMES_BUCKET?: R2BucketLike;
+  DB?: D1DatabaseLike;
   PORTAL_DOMAIN?: string;
   STUDIO_NAME?: string;
 }
@@ -197,18 +200,27 @@ export async function handlePortalRequest(
   request: Request,
   env: PortalWorkerEnv,
 ): Promise<Response> {
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    return new Response('Method Not Allowed', { status: 405 });
-  }
-
   const url = new URL(request.url);
   const portalDomain = env.PORTAL_DOMAIN ?? 'gcrdev.top';
 
   if (url.pathname === '/api/health') {
     return new Response(
-      JSON.stringify({ ok: true, service: 'rgc-studio-portal', domain: portalDomain }),
+      JSON.stringify({
+        ok: true,
+        service: 'rgc-studio-portal',
+        domain: portalDomain,
+        d1Connected: Boolean(env.DB),
+      }),
       { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } },
     );
+  }
+
+  if (url.pathname.startsWith('/api/')) {
+    return handleApiRequest(request, env.DB);
+  }
+
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method Not Allowed', { status: 405 });
   }
 
   const gameRoute = parseGameRoute(url, portalDomain);

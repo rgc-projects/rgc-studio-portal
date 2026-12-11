@@ -18,6 +18,19 @@ import {
   type GameGenre,
   type Locale,
 } from './data/games';
+import {
+  fetchAllStats,
+  getOrCreateCloudPlayerId,
+  readLikedSet,
+  readLocalStats,
+  recordGamePlay,
+  setCloudPlayerId,
+  syncCloudSave,
+  toggleGameLike,
+  writeLikedSet,
+  type GameStatItem,
+  type StatsBackendMode,
+} from './services/statsClient';
 import { mountAmbientCanvas } from './theme/ambientCanvas';
 import {
   applyTheme,
@@ -55,6 +68,12 @@ let cinemaViewport: CinemaViewportMode = 'desktop';
 let lightboxState: { src: string; caption: string } | null = null;
 let toastMessage = '';
 let toastTimer: number | null = null;
+let statsMap: Record<string, GameStatItem> = readLocalStats();
+let likedGames: Set<string> = readLikedSet();
+let statsMode: StatsBackendMode = 'fallback';
+let cloudPlayerId = getOrCreateCloudPlayerId();
+let cloudStatusMsg = '';
+let heroHovering = false;
 
 applyTheme(activeTheme, false);
 const ambient = mountAmbientCanvas(activeTheme);
@@ -155,6 +174,12 @@ function navigate(next: RouteState): void {
 
   if (next.view === 'play') {
     recordRecentGame(next.gameId);
+    cloudStatusMsg = '';
+    void recordGamePlay(next.gameId, statsMap).then(({ mode, item }) => {
+      statsMode = mode;
+      statsMap[next.gameId] = item;
+      render();
+    });
   }
 
   if (window.location.pathname !== targetPath) {
@@ -247,20 +272,34 @@ function renderEditorialHero(): string {
 
       <div class="hero-editorial-right">
         <div
-          class="hero-showcase-frame"
+          class="hero-showcase-frame ${current.previewVideo ? 'has-preview-video' : ''}"
           data-action="play"
           data-game-id="${escapeHtml(current.id)}"
           data-spotlight="true"
+          ${current.previewVideo ? 'data-preview-container="true"' : ''}
         >
           <img
             class="hero-showcase-img"
             src="${escapeHtml(current.cover)}"
             alt="${escapeHtml(title)}"
           />
+          ${
+            current.previewVideo
+              ? `<video
+                  class="card-preview-video"
+                  data-video-src="${escapeHtml(current.previewVideo)}"
+                  muted
+                  loop
+                  playsinline
+                  preload="none"
+                  aria-hidden="true"
+                ></video>`
+              : ''
+          }
           <div class="hero-showcase-overlay">
             <span class="hero-showcase-badge">
               <span class="live-dot"></span>
-              ${isEn ? 'Instant Web Play' : '免下载 · 点开即玩'}
+              ${current.previewVideo ? (isEn ? 'Hover for Gameplay' : '悬停看实机 · 点开即玩') : isEn ? 'Instant Web Play' : '免下载 · 点开即玩'}
             </span>
             <span class="hero-showcase-play-pill">▶ ${isEn ? 'Launch' : '启动试玩'}</span>
           </div>
@@ -368,7 +407,11 @@ function renderHomeView(): string {
 
   const cardsHtml =
     filtered.length > 0
-      ? filtered.map((g, idx) => renderGameCard(g, locale, useBento && idx < 2)).join('')
+      ? filtered
+          .map((g, idx) =>
+            renderGameCard(g, locale, useBento && idx < 2, statsMap[g.id], likedGames.has(g.id)),
+          )
+          .join('')
       : `<div class="empty-state">${isEn ? 'No matching games found.' : '没有找到匹配的游戏作品，试试切换分类或清空搜索词。'}</div>`;
 
   return `
@@ -430,7 +473,13 @@ function render(): void {
   if (route.view === 'play') {
     const targetGameId = route.gameId;
     const game = STUDIO_GAMES.find((g) => g.id === targetGameId) ?? STUDIO_GAMES[0]!;
-    mainContent = renderPlayView(game, locale, cinemaLightsOff, cinemaViewport);
+    mainContent = renderPlayView(game, locale, cinemaLightsOff, cinemaViewport, {
+      stat: statsMap[game.id] ?? { plays: 0, likes: 0 },
+      isLiked: likedGames.has(game.id),
+      backendMode: statsMode,
+      cloudPlayerId,
+      cloudStatusMsg,
+    });
   } else if (route.view === 'press') {
     mainContent = renderPressKitPage(locale);
   } else if (route.view === 'about') {
@@ -535,7 +584,8 @@ function scheduleHeroRotation(): void {
       !selectedModalGameId &&
       !cmdPaletteOpen &&
       !lightboxState &&
-      !themePopoverOpen
+      !themePopoverOpen &&
+      !heroHovering
     ) {
       heroIndex = (heroIndex + 1) % HERO_FEATURED_IDS.length;
       render();
@@ -617,6 +667,114 @@ function bindEvents(): void {
         render();
       }
     });
+  });
+
+  // Like button toggle (Card & Cinema Dock)
+  document.querySelectorAll<HTMLElement>('[data-like-game]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const gameId = btn.dataset.likeGame;
+      if (!gameId) return;
+      const wasLiked = likedGames.has(gameId);
+      const delta: 1 | -1 = wasLiked ? -1 : 1;
+      if (wasLiked) likedGames.delete(gameId);
+      else likedGames.add(gameId);
+      writeLikedSet(likedGames);
+      const snapshotBefore = { ...statsMap };
+      const prev = snapshotBefore[gameId] ?? { plays: 0, likes: 0 };
+      statsMap[gameId] = { plays: prev.plays, likes: Math.max(0, prev.likes + delta) };
+      render();
+      void toggleGameLike(gameId, delta, snapshotBefore).then(({ mode, item }) => {
+        statsMode = mode;
+        statsMap[gameId] = item;
+        render();
+      });
+    });
+  });
+
+  // Hover gameplay preview video lazy play/pause
+  document.querySelectorAll<HTMLElement>('[data-preview-container="true"]').forEach((box) => {
+    const video = box.querySelector<HTMLVideoElement>('video.card-preview-video');
+    if (!video) return;
+    box.addEventListener('pointerenter', () => {
+      if (box.classList.contains('hero-showcase-frame')) heroHovering = true;
+      const src = video.dataset.videoSrc;
+      if (src && !video.getAttribute('src')) {
+        video.setAttribute('src', src);
+      }
+      box.classList.add('is-video-playing');
+      void video.play().catch(() => {
+        box.classList.remove('is-video-playing');
+      });
+    });
+    box.addEventListener('pointerleave', () => {
+      if (box.classList.contains('hero-showcase-frame')) heroHovering = false;
+      box.classList.remove('is-video-playing');
+      video.pause();
+      try {
+        video.currentTime = 0;
+      } catch {
+        // ignore seek error before metadata loads
+      }
+    });
+  });
+
+  // Cloud Save Sync panel buttons
+  const syncInput = document.getElementById('cloud-player-id') as HTMLInputElement | null;
+  syncInput?.addEventListener('change', () => {
+    if (setCloudPlayerId(syncInput.value)) {
+      cloudPlayerId = syncInput.value.trim();
+    }
+  });
+
+  const handleCloudSync = (action: 'upload' | 'download', gameId: string) => {
+    const inputEl = document.getElementById('cloud-player-id') as HTMLInputElement | null;
+    const rawId = inputEl?.value.trim() ?? cloudPlayerId;
+    if (!setCloudPlayerId(rawId)) {
+      cloudStatusMsg =
+        locale === 'en'
+          ? 'Sync ID must be 4-48 letters/numbers/_/-'
+          : '同步口令需为 4-48 位字母、数字、下划线或短横线';
+      render();
+      return;
+    }
+    cloudPlayerId = rawId;
+    cloudStatusMsg = locale === 'en' ? 'Syncing with Cloudflare D1...' : '正在连接云端同步...';
+    render();
+    void syncCloudSave(gameId, cloudPlayerId, action).then((res) => {
+      statsMode = res.mode;
+      if (res.ok) {
+        cloudStatusMsg =
+          action === 'upload'
+            ? locale === 'en'
+              ? `Backed up to D1 (v${res.version ?? 1})`
+              : `已成功备份至云端（版本 v${res.version ?? 1}）`
+            : locale === 'en'
+              ? `Restored cloud save (v${res.version ?? 1})! Reload game to apply.`
+              : `已拉取云端存档（v${res.version ?? 1}），刷新游戏即可生效！`;
+      } else if (res.message === 'd1_not_bound') {
+        cloudStatusMsg =
+          locale === 'en'
+            ? 'D1 binding (DB) not attached in Cloudflare yet — local browser save remains active.'
+            : '当前 Worker 尚未绑定 D1（变量名 DB），已保留本地双槽存档；绑定后即可跨设备同步。';
+      } else if (res.message === 'no_cloud_save') {
+        cloudStatusMsg =
+          locale === 'en' ? 'No cloud backup found for this Sync ID yet.' : '该同步口令下暂无云端备份。';
+      } else {
+        cloudStatusMsg =
+          locale === 'en' ? `Sync failed: ${res.message}` : `同步未完成：${res.message}`;
+      }
+      render();
+    });
+  };
+
+  document.getElementById('btn-cloud-upload')?.addEventListener('click', (e) => {
+    const gid = (e.currentTarget as HTMLElement).dataset.gameId;
+    if (gid) handleCloudSync('upload', gid);
+  });
+  document.getElementById('btn-cloud-download')?.addEventListener('click', (e) => {
+    const gid = (e.currentTarget as HTMLElement).dataset.gameId;
+    if (gid) handleCloudSync('download', gid);
   });
 
   // Lightbox triggers
@@ -792,3 +950,9 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('beforeunload', () => ambient.destroy());
 
 render();
+
+void fetchAllStats().then(({ mode, stats }) => {
+  statsMode = mode;
+  statsMap = { ...statsMap, ...stats };
+  render();
+});
