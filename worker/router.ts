@@ -24,7 +24,7 @@ export interface PortalWorkerEnv {
   STUDIO_NAME?: string;
 }
 
-const RESERVED_PORTAL_SUBDOMAINS = new Set(['www', 'studio', 'portal']);
+const RESERVED_PORTAL_SUBDOMAINS = new Set(['www', 'studio', 'portal', 'games', 'play', 'hub']);
 const GAME_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const PORTAL_SPA_ROUTES = new Set(['/', '/about', '/privacy', '/support']);
 
